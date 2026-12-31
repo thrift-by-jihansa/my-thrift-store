@@ -77,14 +77,11 @@
 
     <script src="script.js"></script>
 
-    <!-- FIREBASE DATABASE SCRIPT -->
-    <script type="module">
-      import { initializeApp } from "https://gstatic.com";
-      import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://gstatic.com";
-
+        <!-- FIREBASE DATABASE SCRIPT -->
+    <script>
       const firebaseConfig = {
         apiKey: "AIzaSyB-gpCVOzNDtTHsPB4RqxVO-PO-Ff2A4U0",
-        authDomain: "rosette-archive.firebaseapp.com",
+        authDomain: "https://firebaseapp.com",
         projectId: "rosette-archive",
         storageBucket: "rosette-archive.firebasestorage.app",
         messagingSenderId: "582387487769",
@@ -93,25 +90,44 @@
       };
 
       // CHANGE THIS PIN TO YOUR SECRET SELLER PIN
-      const SELLER_PIN = "1234"; 
+      const SELLER_PIN = "1234";
 
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-
-      window.openSellerPanel = function() {
+      // Seller buttons work immediately without waiting for external scripts
+      function openSellerPanel() {
         const pin = prompt("Enter Seller PIN:");
         if (pin === SELLER_PIN) {
           document.getElementById("seller-modal").style.display = "flex";
         } else if (pin !== null) {
           alert("Incorrect PIN.");
         }
-      };
+      }
 
-      window.closeSellerPanel = function() {
+      function closeSellerPanel() {
         document.getElementById("seller-modal").style.display = "none";
-      };
+      }
 
-      window.saveProduct = async function() {
+      // Build full URLs safely
+      const sdkBase = ["https:/", "https://gstatic.com", "firebasejs", "10.12.2"].join("/");
+      const waBase = ["https:/", "wa.me", "94766141199"].join("/");
+
+      let db, collectionRef, addDocFn, getDocsFn, queryFn, orderByFn;
+
+      async function initFirebase() {
+        const { initializeApp } = await import(sdkBase + "/firebase-app.js");
+        const { getFirestore, collection, addDoc, getDocs, query, orderBy } = await import(sdkBase + "/firebase-firestore.js");
+
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        collectionRef = collection;
+        addDocFn = addDoc;
+        getDocsFn = getDocs;
+        queryFn = query;
+        orderByFn = orderBy;
+
+        loadProducts();
+      }
+
+      async function saveProduct() {
         const name = document.getElementById("prod-name").value;
         const price = document.getElementById("prod-price").value;
         const size = document.getElementById("prod-size").value;
@@ -123,7 +139,7 @@
         }
 
         try {
-          await addDoc(collection(db, "products"), {
+          await addDocFn(collectionRef(db, "products"), {
             name: name,
             price: price,
             size: size,
@@ -136,29 +152,30 @@
         } catch (e) {
           alert("Error adding product: " + e.message);
         }
-      };
+      }
 
       async function loadProducts() {
         const grid = document.getElementById("products");
         if (!grid) return;
 
         try {
-          const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-          const querySnapshot = await getDocs(q);
-          
+          const q = queryFn(collectionRef(db, "products"), orderByFn("createdAt", "desc"));
+          const querySnapshot = await getDocsFn(q);
+
           let newItemsHTML = "";
           querySnapshot.forEach((doc) => {
             const item = doc.data();
             const waText = encodeURIComponent(`Hi Rosette Archive! I'd like to order: ${item.name} (${item.price})`);
-            
+            const waLink = waBase + "?text=" + waText;
+
             newItemsHTML += `
               <div class="product-card" style="border:1px solid #eee; border-radius:8px; padding:12px; text-align:center;">
                 <img src="${item.image}" alt="${item.name}" style="width:100%; height:280px; object-fit:cover; border-radius:6px;">
                 <h3 style="margin:10px 0 4px; font-size:16px;">${item.name}</h3>
                 ${item.size ? `<p style="margin:0 0 4px; color:#666; font-size:13px;">Size: ${item.size}</p>` : ""}
                 <p style="margin:0 0 10px; font-weight:bold;">${item.price}</p>
-               <a href="https://wa.me{waText}" target="_blank" style="display:inline-block; padding:8px 16px; background:#000; color:#fff; text-decoration:none; border-radius:4px; font-size:13px;">
-
+                <a href="${waLink}" target="_blank" style="display:inline-block; padding:8px 16px; background:#000; color:#fff; text-decoration:none; border-radius:4px; font-size:13px;">
+                  Order on WhatsApp
                 </a>
               </div>
             `;
@@ -169,6 +186,9 @@
           console.error("Error loading products:", e);
         }
       }
+
+      initFirebase();
+    </script>
 
       loadProducts();
     </script>
