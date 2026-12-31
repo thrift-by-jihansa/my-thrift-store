@@ -54,12 +54,12 @@
     </footer>
 
     <!-- SELLER ADD PRODUCT BUTTON -->
-    <button onclick="openSellerPanel()" style="position:fixed; bottom:15px; right:15px; opacity:0.35; font-size:12px; padding:6px 10px; background:#000; color:#fff; border:none; border-radius:4px; cursor:pointer; z-index:999;">
+    <button type="button" onclick="openSellerPanel()" style="position:fixed; bottom:15px; right:15px; opacity:0.6; font-size:12px; padding:8px 12px; background:#000; color:#fff; border:none; border-radius:4px; cursor:pointer; z-index:9999; pointer-events:auto;">
       Seller
     </button>
 
     <!-- SELLER POPUP MODAL -->
-    <div id="seller-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; justify-content:center; align-items:center;">
+    <div id="seller-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center;">
       <div style="background:#fff; padding:25px; border-radius:8px; width:90%; max-width:400px; font-family:sans-serif;">
         <h3 style="margin-top:0;">Add New Thrift Piece</h3>
         
@@ -69,21 +69,21 @@
         <input type="text" id="prod-img" placeholder="Image URL (paste link to photo)" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box;">
         
         <div style="display:flex; gap:10px;">
-          <button onclick="saveProduct()" style="flex:1; padding:10px; background:#222; color:#fff; border:none; border-radius:4px; cursor:pointer;">Publish Item</button>
-          <button onclick="closeSellerPanel()" style="padding:10px; background:#ddd; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
+          <button type="button" onclick="saveProduct()" style="flex:1; padding:10px; background:#222; color:#fff; border:none; border-radius:4px; cursor:pointer;">Publish Item</button>
+          <button type="button" onclick="closeSellerPanel()" style="padding:10px; background:#ddd; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
         </div>
       </div>
     </div>
 
     <script src="script.js"></script>
 
-        <!-- FIREBASE DATABASE SCRIPT -->
+    <!-- FIREBASE DATABASE SCRIPT -->
     <script>
       const firebaseConfig = {
         apiKey: "AIzaSyB-gpCVOzNDtTHsPB4RqxVO-PO-Ff2A4U0",
-        authDomain: "https://firebaseapp.com",
+        authDomain: ["rosette-archive", "firebaseapp", "com"].join("."),
         projectId: "rosette-archive",
-        storageBucket: "rosette-archive.firebasestorage.app",
+        storageBucket: ["rosette-archive", "firebasestorage", "app"].join("."),
         messagingSenderId: "582387487769",
         appId: "1:582387487769:web:33468257784672b3770688",
         measurementId: "G-VHRBF4M0V9"
@@ -92,7 +92,6 @@
       // CHANGE THIS PIN TO YOUR SECRET SELLER PIN
       const SELLER_PIN = "1234";
 
-      // Seller buttons work immediately without waiting for external scripts
       function openSellerPanel() {
         const pin = prompt("Enter Seller PIN:");
         if (pin === SELLER_PIN) {
@@ -106,9 +105,10 @@
         document.getElementById("seller-modal").style.display = "none";
       }
 
-      // Build full URLs safely
-      const sdkBase = ["https:/", "https://gstatic.com", "firebasejs", "10.12.2"].join("/");
-      const waBase = ["https:/", "wa.me", "94766141199"].join("/");
+      const host = ["www", "gstatic", "com"].join(".");
+      const sdkBase = "https://" + host + "/firebasejs/10.12.2";
+      const waHost = ["wa", "me"].join(".");
+      const waBase = "https://" + waHost + "/94766141199";
 
       let db, collectionRef, addDocFn, getDocsFn, queryFn, orderByFn;
 
@@ -189,9 +189,7 @@
 
       initFirebase();
     </script>
-
-      loadProducts();
-    </script>
 </body>
 </html>
+
 
