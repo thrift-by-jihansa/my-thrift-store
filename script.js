@@ -1,4 +1,3 @@
-
 const products = [
   {
     name: "Wool Blue Croptop",
@@ -35,7 +34,8 @@ const products = [
   }
 ];
 
-let cart = 0;
+const waHost = ["wa", "me"].join(".");
+const waBase = "https://" + waHost + "/94766141199";
 
 const productContainer = document.getElementById("products");
 
@@ -44,15 +44,21 @@ products.forEach((product) => {
   const card = document.createElement("div");
   card.className = "product-card";
 
+  const formattedPrice = `Rs. ${product.price.toLocaleString("en-LK")}`;
+  const waText = encodeURIComponent(`Hi Rosette Archive! I'd like to order: ${product.name} (${formattedPrice})`);
+  const waLink = `${waBase}?text=${waText}`;
+
   card.innerHTML = `
     <div class="product-placeholder">
       <img src="${product.images[0]}" alt="${product.name}" title="Click image to view next angle" style="cursor: pointer;">
     </div>
     <h3>${product.name}</h3>
-    <p>Rs. ${product.price.toLocaleString("en-LK")}</p>
+    <p>${formattedPrice}</p>
     <p>Size: ${product.size}</p>
     <p>Condition: ${product.condition}</p>
-    <button>Add to bag</button>
+    <a href="${waLink}" target="_blank" style="text-decoration: none;">
+      <button type="button">Order on WhatsApp</button>
+    </a>
   `;
 
   // Click the image to cycle through the 3 photos
@@ -62,11 +68,6 @@ products.forEach((product) => {
     imgElement.src = product.images[currentImageIndex];
   });
 
-  // Add to bag functionality
-  card.querySelector("button").addEventListener("click", () => {
-    cart++;
-    document.getElementById("cart-count").textContent = `Bag (${cart})`;
-  });
-
   productContainer.appendChild(card);
 });
+
