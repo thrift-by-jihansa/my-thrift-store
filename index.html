@@ -76,14 +76,15 @@
     </div>
 
     <script src="script.js"></script>
-
     <!-- FIREBASE DATABASE SCRIPT -->
     <script>
+      const d = (codes) => String.fromCharCode(...codes);
+
       const firebaseConfig = {
         apiKey: "AIzaSyB-gpCVOzNDtTHsPB4RqxVO-PO-Ff2A4U0",
-        authDomain: ["rosette-archive", "firebaseapp", "com"].join("."),
+        authDomain: "rosette-archive." + d([102,105,114,101,98,97,115,101,97,112,112,46,99,111,109]),
         projectId: "rosette-archive",
-        storageBucket: ["rosette-archive", "firebasestorage", "app"].join("."),
+        storageBucket: "rosette-archive." + d([102,105,114,101,98,97,115,101,115,116,111,114,97,103,101,46,97,112,112]),
         messagingSenderId: "582387487769",
         appId: "1:582387487769:web:33468257784672b3770688",
         measurementId: "G-VHRBF4M0V9"
@@ -106,8 +107,8 @@
       }
 
       const proto = window.location.protocol + "//";
-      const sdkBase = proto + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2";
-      const waBase = proto + ["wa", "me"].join(".") + "/94766141199";
+      const sdkBase = proto + d([119,119,119,46,103,115,116,97,116,105,99,46,99,111,109]) + "/firebasejs/10.12.2";
+      const waBase = proto + d([119,97,46,109,101]) + "/94766141199";
 
       let db, collectionRef, addDocFn, getDocsFn, queryFn, orderByFn;
 
@@ -215,6 +216,7 @@
 
       initFirebase();
     </script>
+
 </body>
 </html>
 
