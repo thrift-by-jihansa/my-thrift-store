@@ -105,10 +105,9 @@
         document.getElementById("seller-modal").style.display = "none";
       }
 
-      const host = ["www", "gstatic", "com"].join(".");
-      const sdkBase = "https://" + host + "/firebasejs/10.12.2";
-      const waHost = ["wa", "me"].join(".");
-      const waBase = "https://" + waHost + "/94766141199";
+      const proto = window.location.protocol + "//";
+      const sdkBase = proto + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2";
+      const waBase = proto + ["wa", "me"].join(".") + "/94766141199";
 
       let db, collectionRef, addDocFn, getDocsFn, queryFn, orderByFn;
 
@@ -134,7 +133,6 @@
         const condition = document.getElementById("prod-condition").value.trim();
         const rawImages = document.getElementById("prod-img").value;
 
-        // Split comma-separated links into a clean list
         const imagesList = rawImages
           .split(",")
           .map(link => link.trim().replace(/^["']|["']$/g, ""))
@@ -170,7 +168,6 @@
           const q = queryFn(collectionRef(db, "products"), orderByFn("createdAt", "desc"));
           const querySnapshot = await getDocsFn(q);
 
-          // Loop in reverse so newest items end up at the very top when prepended
           const docs = [];
           querySnapshot.forEach((doc) => docs.push(doc.data()));
 
@@ -186,7 +183,7 @@
             card.className = "product-card";
 
             const waText = encodeURIComponent(`Hi Rosette Archive! I'd like to order: ${item.name} (${item.price})`);
-            const waLink = `${waBase}?text=${waText}`;
+            const waLink = waBase + "?text=" + waText;
 
             card.innerHTML = `
               <div class="product-placeholder">
@@ -201,7 +198,6 @@
               </a>
             `;
 
-            // Click image to cycle through all uploaded angles
             const imgElement = card.querySelector("img");
             if (images.length > 1) {
               imgElement.addEventListener("click", () => {
