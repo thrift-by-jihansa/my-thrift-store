@@ -18,7 +18,6 @@
             <a href="#shop">Shop</a>
             <a href="#about">Our Story</a>
             <a href="#contact">Contact</a>
-            <span id="cart-count">Bag (0)</span>
         </nav>
     </header>
 
@@ -63,10 +62,11 @@
       <div style="background:#fff; padding:25px; border-radius:8px; width:90%; max-width:400px; font-family:sans-serif;">
         <h3 style="margin-top:0;">Add New Thrift Piece</h3>
         
-        <input type="text" id="prod-name" placeholder="Item Name (e.g. Vintage Floral Midi)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
-        <input type="text" id="prod-price" placeholder="Price (e.g. LKR 2,500)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
-        <input type="text" id="prod-size" placeholder="Size (e.g. UK 10 / M)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
-        <input type="text" id="prod-img" placeholder="Image URL (paste link to photo)" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box;">
+        <input type="text" id="prod-name" placeholder="Item Name (e.g. Warm beige straight-leg pant)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
+        <input type="text" id="prod-price" placeholder="Price (e.g. Rs. 2,300)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
+        <input type="text" id="prod-size" placeholder="Size (e.g. UK 8 (S))" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
+        <input type="text" id="prod-condition" placeholder="Condition (e.g. Very good)" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
+        <textarea id="prod-img" rows="3" placeholder="Image URLs separated by commas (e.g. images/pant1.jpg, images/pant2.jpg, images/pant3.jpg)" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box; font-family:sans-serif;"></textarea>
         
         <div style="display:flex; gap:10px;">
           <button type="button" onclick="saveProduct()" style="flex:1; padding:10px; background:#222; color:#fff; border:none; border-radius:4px; cursor:pointer;">Publish Item</button>
@@ -128,13 +128,20 @@
       }
 
       async function saveProduct() {
-        const name = document.getElementById("prod-name").value;
-        const price = document.getElementById("prod-price").value;
-        const size = document.getElementById("prod-size").value;
-        const img = document.getElementById("prod-img").value;
+        const name = document.getElementById("prod-name").value.trim();
+        const price = document.getElementById("prod-price").value.trim();
+        const size = document.getElementById("prod-size").value.trim();
+        const condition = document.getElementById("prod-condition").value.trim();
+        const rawImages = document.getElementById("prod-img").value;
 
-        if (!name || !price || !img) {
-          alert("Please fill in Name, Price, and Image URL.");
+        // Split comma-separated links into a clean list
+        const imagesList = rawImages
+          .split(",")
+          .map(link => link.trim().replace(/^["']|["']$/g, ""))
+          .filter(link => link.length > 0);
+
+        if (!name || !price || imagesList.length === 0) {
+          alert("Please fill in Name, Price, and at least one Image URL.");
           return;
         }
 
@@ -143,7 +150,8 @@
             name: name,
             price: price,
             size: size,
-            image: img,
+            condition: condition,
+            images: imagesList,
             createdAt: Date.now()
           });
           alert("Product added live to your store!");
@@ -162,26 +170,48 @@
           const q = queryFn(collectionRef(db, "products"), orderByFn("createdAt", "desc"));
           const querySnapshot = await getDocsFn(q);
 
-          let newItemsHTML = "";
-          querySnapshot.forEach((doc) => {
-            const item = doc.data();
+          // Loop in reverse so newest items end up at the very top when prepended
+          const docs = [];
+          querySnapshot.forEach((doc) => docs.push(doc.data()));
+
+          docs.reverse().forEach((item) => {
+            const images = Array.isArray(item.images) && item.images.length > 0
+              ? item.images
+              : (item.image ? [item.image] : []);
+
+            if (images.length === 0) return;
+
+            let currentImageIndex = 0;
+            const card = document.createElement("div");
+            card.className = "product-card";
+
             const waText = encodeURIComponent(`Hi Rosette Archive! I'd like to order: ${item.name} (${item.price})`);
-            const waLink = waBase + "?text=" + waText;
+            const waLink = `${waBase}?text=${waText}`;
 
-            newItemsHTML += `
-              <div class="product-card" style="border:1px solid #eee; border-radius:8px; padding:12px; text-align:center;">
-                <img src="${item.image}" alt="${item.name}" style="width:100%; height:280px; object-fit:cover; border-radius:6px;">
-                <h3 style="margin:10px 0 4px; font-size:16px;">${item.name}</h3>
-                ${item.size ? `<p style="margin:0 0 4px; color:#666; font-size:13px;">Size: ${item.size}</p>` : ""}
-                <p style="margin:0 0 10px; font-weight:bold;">${item.price}</p>
-                <a href="${waLink}" target="_blank" style="display:inline-block; padding:8px 16px; background:#000; color:#fff; text-decoration:none; border-radius:4px; font-size:13px;">
-                  Order on WhatsApp
-                </a>
+            card.innerHTML = `
+              <div class="product-placeholder">
+                <img src="${images[0]}" alt="${item.name}" title="Click image to view next angle" style="cursor: pointer;">
               </div>
+              <h3>${item.name}</h3>
+              <p>${item.price}</p>
+              ${item.size ? `<p>Size: ${item.size}</p>` : ""}
+              ${item.condition ? `<p>Condition: ${item.condition}</p>` : ""}
+              <a href="${waLink}" target="_blank" style="text-decoration: none;">
+                <button type="button">Order on WhatsApp</button>
+              </a>
             `;
-          });
 
-          grid.insertAdjacentHTML("afterbegin", newItemsHTML);
+            // Click image to cycle through all uploaded angles
+            const imgElement = card.querySelector("img");
+            if (images.length > 1) {
+              imgElement.addEventListener("click", () => {
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+                imgElement.src = images[currentImageIndex];
+              });
+            }
+
+            grid.insertBefore(card, grid.firstChild);
+          });
         } catch (e) {
           console.error("Error loading products:", e);
         }
@@ -191,5 +221,6 @@
     </script>
 </body>
 </html>
+
 
 
